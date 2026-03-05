@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Calculadora de Presupuestos — vatte.store</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+        /* ── Reset & Base ─────────────────────────────── */
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg: #0e0e0e;
+            --surface: #1a1a1a;
+            --surface-2: #242424;
+            --border: #2e2e2e;
+            --text: #e8e8e8;
+            --text-dim: #8a8a8a;
+            --accent: #143D2E;
+            --accent-l: #1e5c44;
+            --accent-t: #2a7a5a;
+            --green-gl: rgba(20, 61, 46, .25);
+            --radius: 14px;
+            --radius-sm: 10px;
+        }
+
+        html {
+            font-size: 16px;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 0 16px 40px;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* ── Header ───────────────────────────────────── */
+        header {
+            width: 100%;
+            max-width: 480px;
+            text-align: center;
+            padding: 28px 0 8px;
+        }
+
+        header .logo {
+            font-size: .75rem;
+            font-weight: 600;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--accent-t);
+            margin-bottom: 4px;
+        }
+
+        header h1 {
+            font-size: 1.35rem;
+            font-weight: 700;
+            line-height: 1.3;
+            color: var(--text);
+        }
+
+        header p {
+            font-size: .8rem;
+            color: var(--text-dim);
+            margin-top: 4px;
+        }
+
+        /* ── Card ──────────────────────────────────────── */
+        .card {
+            width: 100%;
+            max-width: 480px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 24px 20px;
+            margin-top: 20px;
+        }
+
+        .card+.card {
+            margin-top: 14px;
+        }
+
+        .card-title {
+            font-size: .7rem;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--accent-t);
+            margin-bottom: 18px;
+        }
+
+        /* ── Form Fields ──────────────────────────────── */
+        .field {
+            margin-bottom: 16px;
+        }
+
+        .field:last-child {
+            margin-bottom: 0;
+        }
+
+        .field label {
+            display: block;
+            font-size: .78rem;
+            font-weight: 500;
+            color: var(--text-dim);
+            margin-bottom: 6px;
+        }
+
+        .field label .optional {
+            font-size: .68rem;
+            font-weight: 400;
+            color: var(--text-dim);
+            opacity: .6;
+        }
+
+        .input-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-wrap .prefix,
+        .input-wrap .suffix {
+            position: absolute;
+            font-size: .85rem;
+            font-weight: 600;
+            color: var(--text-dim);
+            pointer-events: none;
+            user-select: none;
+        }
+
+        .input-wrap .prefix {
+            left: 14px;
+        }
+
+        .input-wrap .suffix {
+            right: 14px;
+        }
+
+        .input-wrap input {
+            width: 100%;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 13px 14px;
+            font-family: inherit;
+            font-size: 1.05rem;
+            font-weight: 500;
+            color: var(--text);
+            outline: none;
+            transition: border-color .2s, box-shadow .2s;
+        }
+
+        .input-wrap input:focus {
+            border-color: var(--accent-l);
+            box-shadow: 0 0 0 3px var(--green-gl);
+        }
+
+        .input-wrap input.has-prefix {
+            padding-left: 30px;
+        }
+
+        .input-wrap input.has-suffix {
+            padding-right: 36px;
+        }
+
+        /* ── Results ───────────────────────────────────── */
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .result-row:last-child {
+            border-bottom: none;
+        }
+
+        .result-row .label {
+            font-size: .82rem;
+            font-weight: 500;
+            color: var(--text-dim);
+        }
+
+        .result-row .value {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .result-row.highlight .value {
+            color: var(--accent-t);
+            font-size: 1.3rem;
+        }
+
+        .result-row.profit .value {
+            color: #4ade80;
+        }
+
+        /* ── Button ────────────────────────────────────── */
+        .btn-copy {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            max-width: 480px;
+            margin-top: 14px;
+            padding: 15px 20px;
+            background: var(--accent);
+            border: 1px solid var(--accent-l);
+            border-radius: var(--radius);
+            color: #d4f5e4;
+            font-family: inherit;
+            font-size: .9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background .2s, transform .1s;
+            user-select: none;
+        }
+
+        .btn-copy:active {
+            transform: scale(.97);
+        }
+
+        .btn-copy:hover {
+            background: var(--accent-l);
+        }
+
+        .btn-copy svg {
+            width: 18px;
+            height: 18px;
+            flex-shrink: 0;
+        }
+
+        .btn-copy.copied {
+            background: #166534;
+            border-color: #22c55e;
+            color: #bbf7d0;
+        }
+
+        /* ── Toast ─────────────────────────────────────── */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(80px);
+            background: #166534;
+            color: #bbf7d0;
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-size: .82rem;
+            font-weight: 600;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, .5);
+            opacity: 0;
+            transition: transform .35s cubic-bezier(.22, 1, .36, 1), opacity .35s;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        /* ── Footer ────────────────────────────────────── */
+        footer {
+            margin-top: 28px;
+            font-size: .68rem;
+            color: var(--text-dim);
+            opacity: .5;
+            text-align: center;
+        }
+
+        /* ── Responsive tweaks ─────────────────────────── */
+        @media (min-width: 520px) {
+            body {
+                padding: 0 24px 60px;
+            }
+
+            header h1 {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ─── Header ──────────────────────────────── -->
+    <header>
+        <div class="logo">vatte.store</div>
+        <h1>Calculadora de Presupuestos</h1>
+        <p>Calculá rápido el precio de venta y tu ganancia</p>
+    </header>
+
+    <!-- ─── Inputs Card ─────────────────────────── -->
+    <div class="card">
+        <div class="card-title">Datos del producto</div>
+
+        <div class="field">
+            <label for="costo">Costo del Producto en el Mayorista</label>
+            <div class="input-wrap">
+                <span class="prefix">$</span>
+                <input type="number" id="costo" class="has-prefix" inputmode="decimal" placeholder="0" min="0"
+                    step="any" />
+            </div>
+        </div>
+
+        <div class="field">
+            <label for="porcentaje">Porcentaje de Remarcación / Ganancia</label>
+            <div class="input-wrap">
+                <input type="number" id="porcentaje" class="has-suffix" inputmode="decimal" value="40" min="0"
+                    step="any" />
+                <span class="suffix">%</span>
+            </div>
+        </div>
+
+        <div class="field">
+            <label for="flete">Gasto de Viaje / Flete <span class="optional">(opcional)</span></label>
+            <div class="input-wrap">
+                <span class="prefix">$</span>
+                <input type="number" id="flete" class="has-prefix" inputmode="decimal" placeholder="0" min="0"
+                    step="any" />
+            </div>
+        </div>
+    </div>
+
+    <!-- ─── Results Card ────────────────────────── -->
+    <div class="card" id="resultados">
+        <div class="card-title">Resultados</div>
+
+        <div class="result-row highlight">
+            <span class="label">Precio de Venta al Público</span>
+            <span class="value" id="r-precio">$0</span>
+        </div>
+
+        <div class="result-row">
+            <span class="label">Monto de la Seña (50%)</span>
+            <span class="value" id="r-sena">$0</span>
+        </div>
+
+        <div class="result-row profit">
+            <span class="label">Mi Ganancia Neta</span>
+            <span class="value" id="r-ganancia">$0</span>
+        </div>
+    </div>
+
+    <!-- ─── Copy Button ────────────────────────── -->
+    <button class="btn-copy" id="btn-copiar">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round"
+                d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 0 1-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 0 1 1.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 0 0-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5" />
+        </svg>
+        Copiar Resumen
+    </button>
+
+    <!-- ─── Toast ───────────────────────────────── -->
+    <div class="toast" id="toast">✓ Resumen copiado al portapapeles</div>
+
+    <!-- ─── Footer ──────────────────────────────── -->
+    <footer>Herramienta interna — vatte.store</footer>
+
+    <!-- ─── JavaScript ──────────────────────────── -->
+    <script>
+        const $costo = document.getElementById('costo');
+        const $porcentaje = document.getElementById('porcentaje');
+        const $flete = document.getElementById('flete');
+        const $precio = document.getElementById('r-precio');
+        const $sena = document.getElementById('r-sena');
+        const $ganancia = document.getElementById('r-ganancia');
+        const $btnCopiar = document.getElementById('btn-copiar');
+        const $toast = document.getElementById('toast');
+
+        /* ── Formato moneda ───────────────────────── */
+        function fmt(n) {
+            return '$' + n.toLocaleString('es-AR', {
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 2
+            });
+        }
+
+        /* ── Cálculo ──────────────────────────────── */
+        let precioVenta = 0;
+        let montoSena = 0;
+        let gananciaNeta = 0;
+
+        function calcular() {
+            const costo = parseFloat($costo.value) || 0;
+            const pct = parseFloat($porcentaje.value) || 0;
+            const flete = parseFloat($flete.value) || 0;
+
+            const costoTotal = costo + flete;
+            precioVenta = pct >= 100 ? costoTotal : costoTotal / (1 - pct / 100);
+            montoSena = precioVenta / 2;
+            gananciaNeta = precioVenta - costoTotal;
+
+            $precio.textContent = fmt(precioVenta);
+            $sena.textContent = fmt(montoSena);
+            $ganancia.textContent = fmt(gananciaNeta);
+        }
+
+        $costo.addEventListener('input', calcular);
+        $porcentaje.addEventListener('input', calcular);
+        $flete.addEventListener('input', calcular);
+
+        /* ── Copiar resumen ───────────────────────── */
+        $btnCopiar.addEventListener('click', async () => {
+            const texto =
+                `Precio final: ${fmt(precioVenta)}. Para confirmar el pedido y que lo vayamos a buscar, necesitamos una seña del 50% (${fmt(montoSena)}).`;
+
+            try {
+                await navigator.clipboard.writeText(texto);
+                showToast();
+            } catch {
+                /* Fallback para navegadores que bloquean clipboard */
+                const ta = document.createElement('textarea');
+                ta.value = texto;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                showToast();
+            }
+        });
+
+        function showToast() {
+            $btnCopiar.classList.add('copied');
+            $toast.classList.add('show');
+            setTimeout(() => {
+                $toast.classList.remove('show');
+                $btnCopiar.classList.remove('copied');
+            }, 2200);
+        }
+
+        /* ── Init ─────────────────────────────────── */
+        calcular();
+    </script>
+</body>
+
+</html>
